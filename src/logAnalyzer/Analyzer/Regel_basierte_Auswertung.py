@@ -34,9 +34,7 @@ class RuleBased:
     
     def _calculate_threat_score(self, df: pd.DataFrame) -> pd.Series:
         # man könnte hier noch eine gewichtung hinzufügen , deshalb min funktion hier (kann derzeit aber entfernt werden und macht nichts ( sum ist ja 50))
-        # regeln sind derzeit relativ gleich bewertet (fehlgeschlagene attempts etwas höher) -> algemein schlechtere unterscheidung z.B zwischen vielen fehlschlägen evtl hier unterscheiden zwischen high/mid/low risk aber nicht unbedingt notwendig
-        # vorteil jedoch einfachere nachvolziehbarkeit/beurteilung des scores , und an sich ausreichend für einfache brute force angriffe (komplexere sollten durch den ml teil abgedeckt werden) (0-15 = low risk , 20-50 high risk)
-        # 
+   
         return df.apply(
             lambda row: min(
                  50,
