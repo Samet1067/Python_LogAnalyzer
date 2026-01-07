@@ -1,18 +1,16 @@
 import pandas as pd
 
 class FeatureExtraction:
+    """
+    Klasse zur Extraktion von Feature-Statistiken aus Log-Daten.
     
-    def __init__(self, time_window_days: int = None):
-        self.time_window_days = time_window_days
-
-    #time window funktioniert noch nicht richtig wen die datei über ein jahr hinaus geht , formatierung in parser wäre gut
-    # benötigt wird das hinzufügen von  jahren und  funktionalität  zur erhöhung des jahres wenn der 31.12 überschritten wird . 
-    #(spezifisches jahr dabei egal da nicht gg. standartmäßig beginnt es bei 1900 wen nichts angegeben wird )
+    Ermöglicht das Berechnen von features pro IP-Adresse,für regelbasierte /ml auswertung.
+    
+    """
+    def __init__(self):
+        pass
+    
     def extractFeatures(self, df: pd.DataFrame) -> pd.DataFrame:
-        if self.time_window_days is not None:
-            cutoff = df['timestamp'].max() - pd.Timedelta(days = self.time_window_days)
-            df = df[df['timestamp'] >= cutoff].copy()
-
         failed_df = df[df['status'] == 'FAILED'].copy()
 
         ip_df = failed_df.groupby('ip').agg({
