@@ -1,7 +1,7 @@
 import pandas as pd
 
 class RuleBased:
-    # einstellungen in streamlit wären hierfür recht gut + eine für datetime window (class feature_extraction)
+    # einstellungen in streamlit wären hierfür recht gut (tastatur eingaben)
     def __init__(
         self,
         threshold_failed: int = 5,
@@ -26,15 +26,16 @@ class RuleBased:
             ),
             axis=1
             )
+        
+        rule_columns = [col for col in df.columns if col.startswith("rule_")]
+        df['rule triggered'] = df[rule_columns].any(axis=1)
 
-        df['rule triggered'] = df[['rule_Total_failed_attempts', 'rule_many_different_user_names','rule_high_rate']].any(axis=1)
-        print(df['avg_time_between_attempts'])
         return df
 
     
     def _calculate_threat_score(self, df: pd.DataFrame) -> pd.Series:
         # man könnte hier noch eine gewichtung hinzufügen , deshalb min funktion hier (kann derzeit aber entfernt werden und macht nichts ( sum ist ja 50))
-   
+
         return df.apply(
             lambda row: min(
                  50,
@@ -57,10 +58,10 @@ class RuleBased:
         )
 
         result[['rule_Total_failed_attempts','rule_many_different_user_names','rule_high_rate','rule triggered']] = (
-        result[['rule_Total_failed_attempts', 'rule_many_different_user_names','rule_high_rate', 'rule triggered']].fillna(False)
+        result[['rule_Total_failed_attempts', 'rule_many_different_user_names','rule_high_rate', 'rule triggered']].fillna(False).astype(bool)
     )
         result[['Total_failed_attempts','unique_users','threat_score']] = (
-        result[['Total_failed_attempts','unique_users','threat_score']].fillna(0)
+        result[['Total_failed_attempts','unique_users','threat_score']].fillna(0).astype(int)
     )
 
         return result
