@@ -9,13 +9,13 @@ class FeatureExtraction:
     """
     def __init__(self):
         pass
-    
+
     def extractFeatures(self, df: pd.DataFrame) -> pd.DataFrame:
         failed_df = df[df['status'] == 'FAILED'].copy()
 
         ip_df = failed_df.groupby('ip').agg({
             'timestamp': ['count', 'min', 'max'],
-            'user': lambda x: len(set(x))
+            'user': lambda x: len({user for user in x})
         })
 
         ip_df.columns = ['Total_failed_attempts','first_attempt','last_attempt','unique_users']
