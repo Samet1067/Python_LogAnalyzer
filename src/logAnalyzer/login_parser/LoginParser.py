@@ -1,12 +1,15 @@
-from __future__ import annotations
 import re
+import pandas as pd
 from typing import Optional
+
 
 class LoginParser:
 
+    def __int__(self):
+        pass
 
-    def read_lines(self, file_path: str) -> list[str]:
-        #-> heißt gibt folgenden typ zurück
+    def read_lines(self, file_path: str) -> list[str]: # braucht du nicht weil wir in main read() benutzen
+        # -> heißt gibt folgenden typ zurück
         lines = []
         try:
             with open(file_path, "r") as file:
@@ -21,7 +24,6 @@ class LoginParser:
             # falls datei nicht gefunden, leere liste zurückgeben
 
         return lines
-
 
     def parse_line(self, line: str) -> Optional[dict]:
         # ________ Zeitangabe ______
@@ -41,7 +43,7 @@ class LoginParser:
 
         match = re.search("user=(\S+)", line)
         # re.search ist für irgendwo in der zeile und re.match für am anfang
-        #\S+ bis zum nächsten leerzeichen. Klammern extrahieren wert
+        # \S+ bis zum nächsten leerzeichen. Klammern extrahieren wert
 
         if match:
             user = match.group(1)
@@ -62,14 +64,6 @@ class LoginParser:
                 "user": user,
                 "ip": ip}
 
-
-    def parse_file(self, file_path: str) -> list[dict]:
-        lines_list = []
-        for line in self.read_lines(file_path):
-            parsed = self.parse_line(line)
-            if parsed is None:
-                continue
-            else:
-                lines_list.append(parsed)
-
-        return lines_list
+    def parse_file(self, lines: list[str]) -> pd.DataFrame:
+        lines_list = [parse for line in lines if (parse := self.parse_line(line)) is not None]
+        return pd.DataFrame(lines_list)

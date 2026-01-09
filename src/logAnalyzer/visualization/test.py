@@ -21,9 +21,9 @@ class Visualizer:
         return df
 
     def show_report(self):
-        return (f"Most failed Logins were performed by the IP : \n "
-                f"Number of successful Login : "
-                f"\nThreat-lvl : \n"
+        return (f"Most failed Logins were performed by the IP: \n"
+                f"Number of successful Login: "
+                f"\nThreat-lvl: \n"
                 f"Our suggestion 👉 ")
 
 
@@ -35,7 +35,4 @@ Beschreibung
 
 """
 Anzahl fehlgeschlagener Logins pro Stunde mit Failed password
-Metrik zur Beurteilung wie stark die Gefahr ist 
-Am Ende kurzer Report was man tun sollte + Einstufung der Gefahr 
-Menü für ein paar Parameter (Grenzwerte wie Zeit/Fehlversuche)
 """

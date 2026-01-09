@@ -1,9 +1,12 @@
 import streamlit as st
 from visualization.test import Visualizer
+from login_parser.LoginParser import LoginParser
 
 st.title("Welcome ☺️, LogAnalyzer at your service!!")
 file = st.file_uploader(label="please upload a log file to analyze", type="log")
 if file is not None:
+    # test = file.read().decode("utf-8").splitlines()
+    # st.write(test) funktioniert
     # DateFrame : Zeit, Name, IP, Status :success/failed
     data = {
         "Zeit": ["16:32", "10:22", "11:23"],
