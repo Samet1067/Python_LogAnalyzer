@@ -1,6 +1,12 @@
 import streamlit as st
 from visualization.test import Visualizer
 from login_parser.LoginParser import LoginParser
+import pandas as pd
+from Analyzer.Regel_basierte_Auswertung import RuleBased
+from Analyzer.Ml_auswertung import MLBased
+from Analyzer.Feature_Extraction import FeatureExtraction
+from Analyzer.evaluate import evaluate
+from datetime import datetime
 
 st.title("Welcome ☺️, LogAnalyzer at your service!!")
 file = st.file_uploader(label="please upload a log file to analyze", type="log")
@@ -9,6 +15,37 @@ if file is not None:
     p = LoginParser()
     data = p.parse_file(input_lines)
     # DateFrame : Zeit, Name, IP, Status :success/failed
+#parser = LoginParser()
+#lines = parser.read_lines(r"logAnalyzer\SSH.log")
+#df = parser.parse_file(lines)
+# beispiel aufruf der pipeline , muss ich noch kapseln und cachen
+#df['timestamp'] = pd.to_datetime(df['timestamp'], format='%b %d %H:%M:%S')
+#current_year = datetime.now().year
+# bug fix , wenn file über ein jahr geht das evtl in den parser?
+#def fix_time(dt):
+
+#    if dt.month > datetime.now().month:
+#        return dt.replace(year=current_year - 1)
+#    else:
+#        return dt.replace(year=current_year)
+
+#df['timestamp'] = df['timestamp'].apply(fix_time)
+
+
+#feature = FeatureExtraction()
+#features = feature.extractFeatures(df)
+
+#rule = RuleBased()
+#df = rule.detect(df, features)
+#If = MLBased()
+#If.fit(features)
+#result=If.predict(df,features)
+
+#eval= evaluate()
+#result = eval.combine_scores(result)
+#print(result)
+
+
     v = Visualizer(data)
     col1, col2 = st.columns([3, 1])
     col1.subheader("💥 Brute-Force attempts per Hour:")
