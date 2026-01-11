@@ -49,7 +49,7 @@ class LoginParser:
         else:
             return None
 
-        # ______ Ip Adresse _____
+        # ______ Ip Adresse ____
 
         ip_match = re.search(r"from (\d+\.\d+\.\d+\.\d+)", line)
         if ip_match:

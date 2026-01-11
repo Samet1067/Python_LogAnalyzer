@@ -8,6 +8,7 @@ from Analyzer.Feature_Extraction import FeatureExtraction
 from Analyzer.evaluate import evaluate
 from datetime import datetime
 
+
 st.title("Welcome ☺️, LogAnalyzer at your service!!")
 file = st.file_uploader(label="please upload a log file to analyze", type="log")
 if file is not None:
