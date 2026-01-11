@@ -5,15 +5,10 @@ from login_parser.LoginParser import LoginParser
 st.title("Welcome ☺️, LogAnalyzer at your service!!")
 file = st.file_uploader(label="please upload a log file to analyze", type="log")
 if file is not None:
-    test = file.read().decode("utf-8").splitlines()
-    # st.write(test) funktioniert
+    input_lines = file.read().decode("utf-8").splitlines()
+    p = LoginParser()
+    data = p.parse_file(input_lines)
     # DateFrame : Zeit, Name, IP, Status :success/failed
-    data = {
-        "Zeit": ["16:32", "10:22", "11:23"],
-        "Name": ["admin", "admin", "user"],
-        "IP": ["192.168.0.1", "192.168.0.2", "192.168.0.1"],
-        "Status": ["failed", "failed", "failed"],
-    }
     v = Visualizer(data)
     col1, col2 = st.columns([3, 1])
     col1.subheader("💥 Brute-Force attempts per Hour:")
