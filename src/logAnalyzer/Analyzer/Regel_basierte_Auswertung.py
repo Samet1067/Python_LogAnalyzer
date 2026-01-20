@@ -1,12 +1,12 @@
 import pandas as pd
 
+
 class RuleBased:
     """
     Implementiert ein regelbasiertes System zur Erkennung verdächtiger IP Adressen
     auf Basis von aggregierten Login-Fehlerdaten (Features).
 
-    Args:
-    
+    Args: 
     threshold_failed : int, optional (default = 5)
         Mindestanzahl fehlgeschlagener Loginversuche, um die Regel 'Total_failed_attempts' auszulösen.
 
@@ -20,8 +20,8 @@ class RuleBased:
     def __init__(
         self,
         threshold_failed: int = 5,
-        threshold_users: int = 3, 
-        threshold_rate: float = 6.0 # in sek
+        threshold_users: int = 3,
+        threshold_rate: float = 6.0  # in sek.
     ):
         self.threshold_failed = threshold_failed
         self.threshold_users = threshold_users
@@ -31,10 +31,10 @@ class RuleBased:
         """
         Wendet die definierten Regeln auf die Features pro IP-Adresse an.
 
-        Args:
-        
+        Args:  
         df : pd.DataFrame
-            DataFrame mit Features pro IP-Adresse, typischerweise erzeugt durch FeatureExtraction.
+            DataFrame mit Features pro IP-Adresse, 
+            erzeugt durch FeatureExtraction.
             Erwartete Spalten:
             - 'Total_failed_attempts'
             - 'unique_users'
@@ -46,7 +46,7 @@ class RuleBased:
             - 'rule_Total_failed_attempts'
             - 'rule_many_different_user_names'
             - 'rule_high_rate'
-            - 'rule triggered' (True, wenn mindestens eine Regel ausgelöst wurde)
+            - 'rule_triggered'(True wenn mindestens eine Regel ausgelöst wurde)
         """
         df = df.copy()
 
@@ -61,16 +61,14 @@ class RuleBased:
             ),
             axis=1
             )
-        
         rule_columns = [col for col in df.columns if col.startswith("rule_")] # list comprehension
-        df['rule triggered'] = df[rule_columns].any(axis=1)
+        df['rule_triggered'] = df[rule_columns].any(axis=1)
 
         return df
 
-    
     def _calculate_threat_score(self, df: pd.DataFrame) -> pd.Series:
         """
-        Berechnet einen gewichteten Bedrohungswert (Threat Score) basierend auf den Regeln.
+        Berechnet einen gewichteten Bedrohungsverdachtswert (Threat Score) basierend auf den Regeln.
 
         Die Regeln haben die folgenden Punkte:
         - 'Total_failed_attempts': 20 Punkte
@@ -112,7 +110,7 @@ class RuleBased:
         pd.DataFrame
             DataFrame mit allen ursprünglichen Logdaten plus den folgenden zusätzlichen Spalten:
             - 'Total_failed_attempts', 'unique_users'
-            - 'rule_Total_failed_attempts', 'rule_many_different_user_names', 'rule_high_rate', 'rule triggered'
+            - 'rule_Total_failed_attempts', 'rule_many_different_user_names', 'rule_high_rate', 'rule_triggered'
             - 'threat_score'
         """
         data = self._evaluate_rules(features)
@@ -120,13 +118,13 @@ class RuleBased:
 
         result = df.merge(
             data[['ip', 'Total_failed_attempts','unique_users','rule_Total_failed_attempts',
-                'rule_many_different_user_names','rule_high_rate','rule triggered','threat_score']],
+                'rule_many_different_user_names','rule_high_rate','rule_triggered','threat_score']],
             on='ip',
             how='left'
         )
 
-        result[['rule_Total_failed_attempts','rule_many_different_user_names','rule_high_rate','rule triggered']] = (
-        result[['rule_Total_failed_attempts', 'rule_many_different_user_names','rule_high_rate', 'rule triggered']].fillna(False).astype(bool)
+        result[['rule_Total_failed_attempts','rule_many_different_user_names','rule_high_rate','rule_triggered']] = (
+        result[['rule_Total_failed_attempts', 'rule_many_different_user_names','rule_high_rate', 'rule_triggered']].fillna(False).astype(bool)
     )
         result[['Total_failed_attempts','unique_users','threat_score']] = (
         result[['Total_failed_attempts','unique_users','threat_score']].fillna(0).astype(int)
