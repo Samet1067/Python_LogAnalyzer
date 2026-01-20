@@ -1,34 +1,27 @@
 import re
 import pandas as pd
 from typing import Optional
-
+from datetime import datetime
 
 class LoginParser:
 
-    def __init__(self):
-        pass
+    def __init__(self, current_year=None):
+        self.current_year = current_year if current_year is not None else datetime.now().year
 
-    def read_lines(self, file_path: str) -> list[str]:
-        lines = []
-        try:
-            with open(file_path, "r") as file:
-                for line in file:
-                    line = line.strip()
-                    if line == "":
-                        continue
-                    else:
-                        lines.append(line)
-        except FileNotFoundError:
-            return lines
-            # falls datei nicht gefunden, leere liste zurückgeben
-
-        return lines
 
     def parse_line(self, line: str) -> Optional[dict]:
         # ________ Zeitangabe ______
         if len(line) < 15:
             return None
-        timestamp = line[:15]  #changed to 15 as format of logs is Jan 12 16:32:10
+        raw_timestamp = line[:15]
+        try:
+            dt = datetime.strptime(
+                f"{self.current_year} {raw_timestamp}",
+                "%Y %b %d %H:%M:%S"
+            )
+            dt = self.fix_time(dt)
+        except ValueError:
+            return None
 
         # ______ Login Status _______
         if "Failed password" in line:
@@ -57,7 +50,7 @@ class LoginParser:
         else:
             return None
 
-        return {"timestamp": timestamp,
+        return {"timestamp": dt,
                 "status": status,
                 "user": user,
                 "ip": ip}
@@ -65,3 +58,9 @@ class LoginParser:
     def parse_file(self, lines: list[str]) -> list[dict]:
         lines_list = [parse for line in lines if (parse := self.parse_line(line)) is not None]
         return lines_list
+
+    def fix_time(self, dt):
+        # Jahreswechsel-Korrektur für SSH-Logs ohne Jahr
+        if dt.month > datetime.now().month:
+            return dt.replace(year=self.current_year - 1)
+        return dt.replace(year=self.current_year)
