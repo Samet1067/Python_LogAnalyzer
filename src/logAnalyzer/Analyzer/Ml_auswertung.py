@@ -3,6 +3,7 @@ import numpy as np
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 
+
 class MLBased:
     """
     ML zur Erkennung anomaler IP-Adressen basierend auf extrahierten Features.
@@ -23,7 +24,7 @@ class MLBased:
              Min/Max normalisierung bekannt aus dem Kurs Datenmanagement
 
     """
-    def __init__(self, contamination: float = 'auto', **kwargs): # **kwargs
+    def __init__(self, contamination: float = 'auto', **kwargs):  # **kwargs
         self.model = IsolationForest(
             contamination=contamination,
             random_state=42,
@@ -64,7 +65,7 @@ class MLBased:
         df = features[self.feature_cols]
         df_scaled = self.scaler.transform(df)
 
-        pred_df= self.model.predict(df_scaled)
+        pred_df = self.model.predict(df_scaled)
         scores = self.model.decision_function(df_scaled)
         scores = -scores 
         normalized_scores = self._normalize_scores(scores)
@@ -75,7 +76,7 @@ class MLBased:
 
         ml_result['iF_score'] = ml_result.apply(
         lambda row: row['iF_score'] if row['iF_anomaly'] else 0,
-        axis=1 )
+        axis=1)
 
         ml_result['iF_score'] = ml_result['iF_score'].astype(int)
 
@@ -101,4 +102,7 @@ class MLBased:
         np.ndarray
             Normalisierte Scores (0-50)
         """
-        return (scores - scores.min()) / (scores.max() - scores.min()) * 50
+        if scores.min() != scores.max():
+            return (scores - scores.min()) / (scores.max() - scores.min()) * 50
+        else:
+            return scores * 0
