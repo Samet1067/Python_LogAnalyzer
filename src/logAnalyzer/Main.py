@@ -170,6 +170,7 @@ def main():
         if st.button("Rerun Analysis"):
                 st.session_state.result = Pipeline(data, fail_threshold, user_threshold, rate_threshold, start_dateTime, end_dateTime,
                                                    max_weight,rule_weight)
+                st.rerun()
     st.write(v.show_df(unique_ip = Only_unique_ip))
 
 main()
