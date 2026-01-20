@@ -5,70 +5,171 @@ import pandas as pd
 from Analyzer.Regel_basierte_Auswertung import RuleBased
 from Analyzer.Ml_auswertung import MLBased
 from Analyzer.Feature_Extraction import FeatureExtraction
-from Analyzer.evaluate import evaluate
-from datetime import datetime
+from Analyzer.Evaluate import Evaluate
+from datetime import datetime, time
+
+FAILED_TRESHOLD = 5
+USER_THRESHOLD = 3
+RATE_THRESHOLD = 6.0
+MAX_WEIGHT = 2.0
+RULE_WEIGHT = 1.0
 
 
-st.title("Welcome ☺️, LogAnalyzer at your service!!")
-file = st.file_uploader(label="please upload a log file to analyze", type="log")
-if file is not None:
+@st.cache_data
+def parse_log_file(file):
+    """
+    Liest eine SSH Logdatei ein, parst Login-Ereignisse und
+    fügt das jahr hinzu und gibt sie als DataFrame zurück.
+
+    Args:
+        file :
+            Dateiobjekt (z. B. hier aus einem Upload),
+            das die Logdaten enthält.
+
+    Returns:
+        pd.DataFrame
+            DataFrame mit den geparsten Login-Ereignissen, inklusive
+            normalisiertem Zeitstempel.
+    """
     input_lines = file.read().decode("utf-8").splitlines()
     p = LoginParser()
     data = p.parse_file(input_lines)
-    # DateFrame : Zeit, Name, IP, Status :success/failed
-#parser = LoginParser()
-#lines = parser.read_lines(r"logAnalyzer\SSH.log")
-#df = parser.parse_file(lines)
-# beispiel aufruf der pipeline , muss ich noch kapseln und cachen
-#df['timestamp'] = pd.to_datetime(df['timestamp'], format='%b %d %H:%M:%S')
-#current_year = datetime.now().year
-# bug fix , wenn file über ein jahr geht das evtl in den parser?
-#def fix_time(dt):
-
-#    if dt.month > datetime.now().month:
-#        return dt.replace(year=current_year - 1)
-#    else:
-#        return dt.replace(year=current_year)
-
-#df['timestamp'] = df['timestamp'].apply(fix_time)
+    df = pd.DataFrame(data)
+    return df
 
 
-#feature = FeatureExtraction()
-#features = feature.extractFeatures(df)
+@st.cache_data
+def Pipeline(data: pd.DataFrame, fail_threshold: int, user_threshold: int, rate_threshold: float, 
+             start: datetime, end: datetime, max_weight: float, rule_weight: float) -> pd.DataFrame|None:
+    """
+    Führt die komplette Analyse-Pipeline zur erkennung 
+    verdächtiger Login-Aktivitäten aus.
+ 
+    Die Ergebnisse werden zwischengespeichert (Streamlit Cache),
+    um wiederholte Berechnungen mit identischen Parametern zu vermeiden.
 
-#rule = RuleBased()
-#df = rule.detect(df, features)
-#If = MLBased()
-#If.fit(features)
-#result=If.predict(df,features)
+    Args:
+        data : pd.DataFrame
+            DataFrame mit geparsten Login-Ereignissen.
+        fail_threshold : int
+            Schwellwert für die Anzahl fehlgeschlagener Login-Versuche.
+        user_threshold : int
+            Schwellwert für die Anzahl unterschiedlicher Benutzernamen.
+        rate_threshold : float
+            Schwellwert für die Login-Rate.
+        start : datetime
+            Startzeitpunkt des Analysezeitraums.
+        end : datetime
+            Endzeitpunkt des Analysezeitraums.
+        max_weight : float
+            Maximaler kombinierter Score.
+        rule_weight : float
+            Gewichtung des regelbasierten Anteils im Gesamtscore.
 
-#eval= evaluate()
-#result = eval.combine_scores(result)
-#print(result)
+    Returns:
+        pd.DataFrame | None
+            DataFrame mit kombinierten Bedrohungswerten pro IP-Adresse
+            oder None
+    """
+    feature = FeatureExtraction()
+    data = feature.cut(data, start, end)
+    
+    if data.empty:
+        return None
+    
+    features = feature.extractFeatures(data)
+    
+    rule = RuleBased(
+        threshold_failed=fail_threshold,
+        threshold_users=user_threshold,
+        threshold_rate=rate_threshold
+    )
+    data = rule.detect(data, features)
+    
+    model = MLBased(max_samples="auto")
+    model.fit(features)
+    ml_result = model.predict(data, features)
+    
+    eval = Evaluate(max_weight=max_weight, rule_weight=rule_weight)
+    result = eval.combine_scores(ml_result)
+    
+    return result
 
 
-    v = Visualizer(data)
+def initialize_session_state(file):
+    if 'uploaded_file_name' not in st.session_state or st.session_state.uploaded_file_name != file.name:
+        st.session_state.uploaded_file_name = file.name
+        if 'result' in st.session_state:
+            del st.session_state.result
+
+
+def main():
+    """
+    Startpunkt der Streamlit-Anwendung zur Analyse von Login-Logdateien.
+
+    Die Funktion steuert den kompletten Ablauf der Benutzerinteraktion:
+    - einlesen und parsen der Datei
+    - ausführung der Pipeline
+    - visualisierung der Daten
+
+    """
+    st.title("Welcome ☺️, LogAnalyzer at your service!!")
+    
+    file = st.file_uploader(label="please upload a log file to analyze", type="log")
+    
+    if file is None:
+        return
+    
+    initialize_session_state(file)
+    
+    data = parse_log_file(file)
+    start_time = data['timestamp'].min()
+    end_time = data['timestamp'].max()
+    
+    if 'result' not in st.session_state:
+        st.session_state.result = Pipeline(data, FAILED_TRESHOLD, USER_THRESHOLD, RATE_THRESHOLD, 
+                                           start_time, end_time, MAX_WEIGHT, RULE_WEIGHT)
+    
+    result = st.session_state.result
+    
+    if result is None or result.empty:
+        st.warning("No log entries found in this time-range, analyzing with default Time-range")
+        result = Pipeline(data, FAILED_TRESHOLD, USER_THRESHOLD,
+                          RATE_THRESHOLD, start_time, end_time,
+                          MAX_WEIGHT, RULE_WEIGHT)
+    
+    v = Visualizer(result)
     col1, col2 = st.columns([3, 1])
-    col1.subheader("💥 Brute-Force attempts per Hour:")
+    col1.subheader("💥 Failed attempts:")
     col2.subheader("IP-Ranking by failed Logins:")
     with col1:
         # Graphic
         st.line_chart(v.show_linechart())
     with col2:
         st.dataframe(v.show_ranking())  # , use_container_width=False
-    st.text(v.show_report())
     show_options = st.toggle("Show optional filters")
+    Only_unique_ip = st.toggle("Show only unique IPs")
     if show_options:
-        start_time = st.time_input("Set a Start", value=None, step=1800)
-        end_time = st.time_input("Set an End", value=None, step=1800)
+        start_date = st.date_input("Set a Start", min_value=start_time.date(), max_value=end_time.date(), value=start_time.date())
+        end_date = st.date_input("Set an End",min_value=start_time.date() , max_value=end_time.date() , value=end_time.date())
+
+        start_dateTime = datetime.combine(start_date, time(0, 0, 0)) # combine years/days/months with hours,minutes,seconds
+        end_dateTime = datetime.combine(end_date, time(23, 59, 59))
+
         fail_threshold = st.number_input("Set lower threshold for failed logins",
-                                         step=1, min_value=0, icon="🚨")
+                                         step=1, min_value=0, value=5, icon="🚨")
         user_threshold = st.number_input("Set lower threshold for unique users",
-                                         step=1, min_value=0, icon="👥")
+                                         step=1, min_value=0, value=3, icon="👥")      
         rate_threshold = st.number_input("Set lower threshold for seconds between attemps",
-                                         step=1.0, min_value=0.0, max_value=60.0, icon="⏱")
-        if start_time and end_time is not None and start_time < end_time:
-            st.write("call func")
-        else:
-            st.write("Please select a proper time range")
-    st.write(v.show_df())
+                                         step=1.0, min_value=0.0, max_value=500.0, value=6.0, icon="⏱")
+        max_weight = st.number_input("Set maximum weight for rule based and Ml scoring",
+                                         step=1.0, min_value=1.0, max_value=100.0, value=2.0)
+        rule_weight = st.number_input("Set weight for rule based and Ml scoring",
+                                         step=0.1, min_value=0.0, max_value=max_weight, value=1.0)
+        
+        if st.button("Rerun Analysis"):
+                st.session_state.result = Pipeline(data, fail_threshold, user_threshold, rate_threshold, start_dateTime, end_dateTime,
+                                                   max_weight,rule_weight)
+    st.write(v.show_df(unique_ip = Only_unique_ip))
+
+main()
