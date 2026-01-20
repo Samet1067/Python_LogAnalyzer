@@ -1,0 +1,14 @@
+Die zur verfügung gestellte SSH Log-File kommt von https://github.com/logpai/loghub bzw https://github.com/logpai/loghub/tree/master/OpenSSH
+
+-Die Log-Dateien sind öffentlich verfügbar.
+
+-IP-Adressen und andere Felder werden unverändert für die Brute-Force Erkennung verwendet.
+
+-Es werden keine Versuche unternommen, IP-Adressen mit realen Personen oder aktiven Systemen in Verbindung zu bringen, und dienen nur zum  testen des Systems.
+
+
+
+Citation:
+Loghub: Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu, Michael R. Lyu. Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics. IEEE International Symposium on Software Reliability Engineering (ISSRE), 2023.
+
+Loghub-2.0: Zhihan Jiang, Jinyang Liu, Junjie Huang, Yichen Li, Yintong Huo, Jiazhen Gu, Zhuangbin Chen, Jieming Zhu, Michael R. Lyu. A Large-scale Evaluation for Log Parsing Techniques: How Far are We?. ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA), 2024.
