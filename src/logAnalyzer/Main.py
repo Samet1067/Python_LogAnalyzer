@@ -39,12 +39,13 @@ def parse_log_file(file):
 
 
 @st.cache_data
-def Pipeline(data: pd.DataFrame, fail_threshold: int, user_threshold: int, rate_threshold: float, 
-             start: datetime, end: datetime, max_weight: float, rule_weight: float) -> pd.DataFrame|None:
+def Pipeline(data: pd.DataFrame, fail_threshold: int,
+             user_threshold: int, rate_threshold: float,
+             start: datetime, end: datetime,
+             max_weight: float, rule_weight: float) -> pd.DataFrame | None:
     """
-    Führt die komplette Analyse-Pipeline zur erkennung 
+    Führt die komplette Analyse-Pipeline zur erkennung
     verdächtiger Login-Aktivitäten aus.
- 
     Die Ergebnisse werden zwischengespeichert (Streamlit Cache),
     um wiederholte Berechnungen mit identischen Parametern zu vermeiden.
 
@@ -73,31 +74,37 @@ def Pipeline(data: pd.DataFrame, fail_threshold: int, user_threshold: int, rate_
     """
     feature = FeatureExtraction()
     data = feature.cut(data, start, end)
-    
+
     if data.empty:
         return None
-    
+
     features = feature.extractFeatures(data)
-    
+
     rule = RuleBased(
         threshold_failed=fail_threshold,
         threshold_users=user_threshold,
         threshold_rate=rate_threshold
     )
     data = rule.detect(data, features)
-    
+
     model = MLBased(max_samples="auto")
     model.fit(features)
     ml_result = model.predict(data, features)
-    
+
     eval = Evaluate(max_weight=max_weight, rule_weight=rule_weight)
     result = eval.combine_scores(ml_result)
-    
+
     return result
 
 
 def initialize_session_state(file):
-    if 'uploaded_file_name' not in st.session_state or st.session_state.uploaded_file_name != file.name:
+    """
+Löscht cache wenn file gewechselt wird
+    """
+    if (
+        'uploaded_file_name' not in st.session_state
+        or st.session_state.uploaded_file_name != file.name
+    ):
         st.session_state.uploaded_file_name = file.name
         if 'result' in st.session_state:
             del st.session_state.result
@@ -114,30 +121,31 @@ def main():
 
     """
     st.title("Welcome ☺️, LogAnalyzer at your service!!")
-    
-    file = st.file_uploader(label="please upload a log file to analyze", type="log")
-    
+    file = st.file_uploader(
+        label="please upload a log file to analyze", type="log")
     if file is None:
         return
-    
+
     initialize_session_state(file)
-    
     data = parse_log_file(file)
     start_time = data['timestamp'].min()
     end_time = data['timestamp'].max()
-    
+
     if 'result' not in st.session_state:
-        st.session_state.result = Pipeline(data, FAILED_TRESHOLD, USER_THRESHOLD, RATE_THRESHOLD, 
-                                           start_time, end_time, MAX_WEIGHT, RULE_WEIGHT)
-    
+        st.session_state.result = Pipeline(data, FAILED_TRESHOLD,
+                                           USER_THRESHOLD, RATE_THRESHOLD,
+                                           start_time, end_time, MAX_WEIGHT,
+                                           RULE_WEIGHT)
+
     result = st.session_state.result
-    
+
     if result is None or result.empty:
-        st.warning("No log entries found in this time-range, analyzing with default Time-range")
+        st.warning(
+         "No log entries found in this time-range, analyzing with default r.")
         result = Pipeline(data, FAILED_TRESHOLD, USER_THRESHOLD,
                           RATE_THRESHOLD, start_time, end_time,
                           MAX_WEIGHT, RULE_WEIGHT)
-    
+
     v = Visualizer(result)
     col1, col2 = st.columns([3, 1])
     col1.subheader("💥 Failed attempts:")
@@ -150,27 +158,45 @@ def main():
     show_options = st.toggle("Show optional filters")
     Only_unique_ip = st.toggle("Show only unique IPs")
     if show_options:
-        start_date = st.date_input("Set a Start", min_value=start_time.date(), max_value=end_time.date(), value=start_time.date())
-        end_date = st.date_input("Set an End",min_value=start_time.date() , max_value=end_time.date() , value=end_time.date())
+        start_date = st.date_input(
+            "Set a Start", min_value=start_time.date(),
+            max_value=end_time.date(), value=start_time.date())
+        end_date = st.date_input(
+            "Set an End", min_value=start_time.date(),
+            max_value=end_time.date(), value=end_time.date())
 
-        start_dateTime = datetime.combine(start_date, time(0, 0, 0)) # combine years/days/months with hours,minutes,seconds
+        start_dateTime = datetime.combine(start_date, time(0, 0, 0))
         end_dateTime = datetime.combine(end_date, time(23, 59, 59))
 
-        fail_threshold = st.number_input("Set lower threshold for failed logins",
-                                         step=1, min_value=0, value=5, icon="🚨")
-        user_threshold = st.number_input("Set lower threshold for unique users",
-                                         step=1, min_value=0, value=3, icon="👥")      
-        rate_threshold = st.number_input("Set lower threshold for seconds between attemps",
-                                         step=1.0, min_value=0.0, max_value=500.0, value=6.0, icon="⏱")
-        max_weight = st.number_input("Set maximum weight for rule based and Ml scoring",
-                                         step=1.0, min_value=1.0, max_value=100.0, value=2.0)
-        rule_weight = st.number_input("Set weight for rule based and Ml scoring",
-                                         step=0.1, min_value=0.0, max_value=max_weight, value=1.0)
-        
+        fail_threshold = st.number_input(
+            "Set lower threshold for failed logins",
+            step=1, min_value=0, value=5, icon="🚨")
+
+        user_threshold = st.number_input(
+            "Set lower threshold for unique users",
+            step=1, min_value=0, value=3, icon="👥")
+
+        rate_threshold = st.number_input(
+            "Set lower threshold for seconds between attemps",
+            step=1.0, min_value=0.0, max_value=500.0, value=6.0, icon="⏱")
+
+        max_weight = st.number_input(
+            "Set maximum weight for rule based and Ml scoring",
+            step=1.0, min_value=1.0, max_value=100.0, value=2.0)
+
+        rule_weight = st.number_input(
+            "Set weight for rule based and Ml scoring",
+            step=0.1, min_value=0.0,
+            max_value=max_weight, value=1.0)
+
         if st.button("Rerun Analysis"):
-                st.session_state.result = Pipeline(data, fail_threshold, user_threshold, rate_threshold, start_dateTime, end_dateTime,
-                                                   max_weight,rule_weight)
-                st.rerun()
-    st.write(v.show_df(unique_ip = Only_unique_ip))
+            st.session_state.result = Pipeline(
+                data, fail_threshold, user_threshold,
+                rate_threshold, start_dateTime,
+                end_dateTime, max_weight, rule_weight)
+            st.rerun()
+
+    st.write(v.show_df(unique_ip=Only_unique_ip))
+
 
 main()
