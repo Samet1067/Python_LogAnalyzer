@@ -4,13 +4,14 @@ from datetime import datetime
 
 class FeatureExtraction:
     """
-    Klasse zur Extraktion von Feature-Statistiken aus Log-Daten.
+    Klasse zur Extraktion von Features aus Log-Daten.
     Ermöglicht das Berechnen von features pro IP-Adresse,
     für regelbasierte /ml auswertung.
 
 
-    sources : https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html#pandas.DataFrame.groupby
-              https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.apply.html#pandas.DataFrame.apply
+    sources :
+    https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html#pandas.DataFrame.groupby
+    https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.apply.html#pandas.DataFrame.apply
     """
 
     def __init__(self):
@@ -20,7 +21,9 @@ class FeatureExtraction:
         """
         Berechnet Features auf basis von gegebenen Merkmalen
         (ip,user,zeit,Status)
+
         Args:   df: pd.Dataframe mit Original Daten
+
         Returns: pd.Dataframe
                 - ip: Ip Adresse
                 - Total_failed_attempts: maximale anzahl an fehlversuchen

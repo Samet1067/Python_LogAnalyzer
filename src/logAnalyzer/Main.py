@@ -42,9 +42,8 @@ def parse_log_file(file):
 def pipeline(data: pd.DataFrame, fail_threshold: int, user_threshold: int, rate_threshold: float,
              start: datetime, end: datetime, max_weight: float, rule_weight: float) -> pd.DataFrame | None:
     """
-    Führt die komplette Analyse-Pipeline zur erkennung 
+    Führt die komplette Analyse-Pipeline zur erkennung
     verdächtiger Login-Aktivitäten aus.
- 
     Die Ergebnisse werden zwischengespeichert (Streamlit Cache),
     um wiederholte Berechnungen mit identischen Parametern zu vermeiden.
 
@@ -97,7 +96,13 @@ def pipeline(data: pd.DataFrame, fail_threshold: int, user_threshold: int, rate_
 
 
 def initialize_session_state(file):
-    if 'uploaded_file_name' not in st.session_state or st.session_state.uploaded_file_name != file.name:
+    """
+Löscht cache wenn file gewechselt wird
+    """
+    if (
+        'uploaded_file_name' not in st.session_state
+        or st.session_state.uploaded_file_name != file.name
+    ):
         st.session_state.uploaded_file_name = file.name
         if 'result' in st.session_state:
             del st.session_state.result

@@ -17,12 +17,11 @@ class MLBased:
     Args:
     contamination : float, optional (default='auto')
     Anteil erwarteter Anomalien für IsolationForest .z.B (0,1 =10%)
-    **kwargs : zusätzliche Argumente für IsolationForest.
-               siehe : (https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html)
-    
-    sources: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html
-             https://ceur-ws.org/Vol-3842/paper3.pdf
-             Min/Max normalisierung bekannt aus dem Kurs Datenmanagement
+    **kwargs : zusätzliche Argumente für IsolationForest. siehe :
+    (https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html)
+    sources:
+    https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html
+    https://ceur-ws.org/Vol-3842/paper3.pdf
 
     """
 
@@ -43,14 +42,21 @@ class MLBased:
         Args:
         features : pd.DataFrame
         DataFrame mit den zu nutzenden Features pro IP-Adresse.
+
+        Raises:
+        ValueError
+            Wenn len(feature) < 2.
         """
+        if len(features) < 2:
+            raise ValueError("at least 2 diff. ip needet to train")
         df = features[self.feature_cols]
         df_scaled = self.scaler.fit_transform(df)
         self.model.fit(df_scaled)
 
     def predict(self, dx: pd.DataFrame, features: pd.DataFrame) -> pd.DataFrame:
         """
-        Klassifiziert IP-Adressen als Anomalie oder normal und berechnet invertierte normalisierte Scores.
+        Klassifiziert IP-Adressen als Anomalie oder normal und
+        berechnet invertierte normalisierte Scores.
 
         Args:
         dx : pd.DataFrame
@@ -81,7 +87,6 @@ class MLBased:
             axis=1)
 
         ml_result['iF_score'] = ml_result['iF_score'].astype(int)
-
         result = dx.merge(
             ml_result,
             on='ip',
@@ -94,7 +99,8 @@ class MLBased:
 
     def _normalize_scores(self, scores: np.ndarray) -> np.ndarray:
         """
-        Skaliert die Anomalie-Scores auf einen Wertebereich von 0 bis 50.(Min/Max)
+        Skaliert die Anomalie-Scores auf einen Wertebereich
+        von 0 bis 50.(Min/Max)
 
         Args:
         scores : np.ndarray
