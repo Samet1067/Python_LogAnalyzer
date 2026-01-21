@@ -70,6 +70,7 @@ class FeatureExtraction:
         Es werden ausschließlich Einträge berücksichtigt, deren Zeitstempel
         zwischen dem Start- und Endzeitpunkt liegen.
 
+
         Args:
             df : pd.DataFrame
                DataFrame mit Login-Ereignissen und einer `timestamp`-Spalte.

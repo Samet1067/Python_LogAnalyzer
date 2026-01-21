@@ -96,9 +96,7 @@ def pipeline(data: pd.DataFrame, fail_threshold: int, user_threshold: int, rate_
 
 
 def initialize_session_state(file):
-    """
-Löscht cache wenn file gewechselt wird
-    """
+    """ Löscht cache wenn file gewechselt wird """
     if (
         'uploaded_file_name' not in st.session_state
         or st.session_state.uploaded_file_name != file.name

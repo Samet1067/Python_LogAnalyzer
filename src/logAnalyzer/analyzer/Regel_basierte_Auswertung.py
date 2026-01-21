@@ -7,6 +7,7 @@ class RuleBased:
     Erkennung verdächtiger IP Adressen
     auf Basis von aggregierten Login-Fehlerdaten (Features).
 
+
     Args:
     threshold_failed : int, optional (default = 5)
         Mindestanzahl fehlgeschlagener Loginversuche,

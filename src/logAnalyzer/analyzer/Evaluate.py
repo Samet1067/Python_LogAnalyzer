@@ -8,6 +8,7 @@ class Evaluate:
     und sollte nicht größer/kleiner als 2 gesetzt werden
     um einen score in range 0-100 zu erhalten
 
+
     Args:
         rule_weight : float, optional (default = 1.0)
             Gewicht des regelbasierten Scores. Werte < 1

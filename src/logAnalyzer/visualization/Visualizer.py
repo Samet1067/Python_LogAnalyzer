@@ -10,7 +10,13 @@ class Visualizer:
         self.dataframe = df
 
     def show_df(self, unique_ip=False):
-        """ Returns: Dataframe ggf. ohne Duplikate """
+        """
+        Args:
+            unique_ip: bool bzw. ein Flag für das filtern der Duplikate
+
+        Returns:
+            dataframe ggf. ohne Duplikate
+        """
         if unique_ip:
             return self.dataframe.drop_duplicates("ip")
         return self.dataframe

@@ -14,6 +14,7 @@ class MLBased:
     - 'time_span'
     - 'avg_time_between_attempts'
 
+
     Args:
     contamination : float, optional (default='auto')
     Anteil erwarteter Anomalien für IsolationForest .z.B (0,1 =10%)
