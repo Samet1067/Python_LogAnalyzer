@@ -1,13 +1,12 @@
 import re
-import pandas as pd
 from typing import Optional
 from datetime import datetime
+
 
 class LoginParser:
 
     def __init__(self, current_year=None):
         self.current_year = current_year if current_year is not None else datetime.now().year
-
 
     def parse_line(self, line: str) -> Optional[dict]:
         # ________ Zeitangabe ______
@@ -35,7 +34,7 @@ class LoginParser:
 
         match = re.search(r"(Failed password for invalid user) (\S+)", line)
         # re.search ist für irgendwo in der zeile und re.match für am anfang
-        #\S+ bis zum nächsten leerzeichen. Klammern extrahieren wert
+        # \S+ bis zum nächsten leerzeichen. Klammern extrahieren wert
 
         if match:
             user = match.group(2)

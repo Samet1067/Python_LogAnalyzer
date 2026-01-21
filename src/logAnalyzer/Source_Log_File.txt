@@ -4,7 +4,7 @@ Die zur verfügung gestellte SSH Log-File kommt von https://github.com/logpai/lo
 
 -IP-Adressen und andere Felder werden unverändert für die Brute-Force Erkennung verwendet.
 
--Es werden keine Versuche unternommen, IP-Adressen mit realen Personen oder aktiven Systemen in Verbindung zu bringen, und dienen nur zum  testen des Systems.
+-Es werden keine Versuche unternommen, IP-Adressen mit realen Personen oder aktiven Systemen in Verbindung zu bringen, und dienen nur zum testen des Systems.
 
 
 

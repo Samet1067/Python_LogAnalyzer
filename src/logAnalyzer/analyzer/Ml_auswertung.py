@@ -17,14 +17,16 @@ class MLBased:
     Args:
     contamination : float, optional (default='auto')
     Anteil erwarteter Anomalien für IsolationForest .z.B (0,1 =10%)
-    **kwargs : zusätzliche Argumente für IsolationForest. siehe : (https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html)
+    **kwargs : zusätzliche Argumente für IsolationForest.
+               siehe : (https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html)
     
     sources: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html
              https://ceur-ws.org/Vol-3842/paper3.pdf
              Min/Max normalisierung bekannt aus dem Kurs Datenmanagement
 
     """
-    def __init__(self, contamination: float = 'auto', **kwargs):  # **kwargs
+
+    def __init__(self, contamination: float = 'auto', **kwargs):
         self.model = IsolationForest(
             contamination=contamination,
             random_state=42,
@@ -32,7 +34,7 @@ class MLBased:
         )
 
         self.scaler = StandardScaler()
-        self.feature_cols = ['Total_failed_attempts','unique_users','time_span','avg_time_between_attempts']
+        self.feature_cols = ['Total_failed_attempts', 'unique_users', 'time_span', 'avg_time_between_attempts']
 
     def fit(self, features: pd.DataFrame):
         """
@@ -67,7 +69,7 @@ class MLBased:
 
         pred_df = self.model.predict(df_scaled)
         scores = self.model.decision_function(df_scaled)
-        scores = -scores 
+        scores = -scores
         normalized_scores = self._normalize_scores(scores)
 
         ml_result = features[['ip']].copy()
@@ -75,16 +77,16 @@ class MLBased:
         ml_result['iF_score'] = normalized_scores
 
         ml_result['iF_score'] = ml_result.apply(
-        lambda row: row['iF_score'] if row['iF_anomaly'] else 0,
-        axis=1)
+            lambda row: row['iF_score'] if row['iF_anomaly'] else 0,
+            axis=1)
 
         ml_result['iF_score'] = ml_result['iF_score'].astype(int)
 
         result = dx.merge(
-        ml_result,
-        on='ip',
-        how='left'
-    )
+            ml_result,
+            on='ip',
+            how='left'
+        )
         result['iF_anomaly'] = result['iF_anomaly'].fillna(False).astype(bool)
         result['iF_score'] = result['iF_score'].fillna(0).astype(int)
 

@@ -17,11 +17,12 @@ class RuleBased:
         Maximale durchschnittliche Zeit zwischen Fehlversuchen, 
         um die Regel 'high_rate' auszulösen.
     """
+
     def __init__(
-        self,
-        threshold_failed: int = 5,
-        threshold_users: int = 3,
-        threshold_rate: float = 6.0  # in sek.
+            self,
+            threshold_failed: int = 5,
+            threshold_users: int = 3,
+            threshold_rate: float = 6.0  # in sek.
     ):
         self.threshold_failed = threshold_failed
         self.threshold_users = threshold_users
@@ -56,12 +57,12 @@ class RuleBased:
 
         df['rule_high_rate'] = df.apply(
             lambda row: (
-                row['avg_time_between_attempts'] < self.threshold_rate
-                and row['Total_failed_attempts'] >= self.threshold_failed
+                    row['avg_time_between_attempts'] < self.threshold_rate
+                    and row['Total_failed_attempts'] >= self.threshold_failed
             ),
             axis=1
-            )
-        rule_columns = [col for col in df.columns if col.startswith("rule_")] # list comprehension
+        )
+        rule_columns = [col for col in df.columns if col.startswith("rule_")]  # list comprehension
         df['rule_triggered'] = df[rule_columns].any(axis=1)
 
         return df
@@ -85,8 +86,8 @@ class RuleBased:
             Serie mit ganzzahligen Threat Scores für jede IP-Adresse.
         """
         return df.apply(
-            lambda row: min( 
-                 50,
+            lambda row: min(
+                50,
                 (20 if row['rule_Total_failed_attempts'] else 0) +
                 (15 if row['rule_many_different_user_names'] else 0) +
                 (15 if row['rule_high_rate'] else 0)
@@ -117,17 +118,18 @@ class RuleBased:
         data['threat_score'] = self._calculate_threat_score(data)
 
         result = df.merge(
-            data[['ip', 'Total_failed_attempts','unique_users','rule_Total_failed_attempts',
-                'rule_many_different_user_names','rule_high_rate','rule_triggered','threat_score']],
+            data[['ip', 'Total_failed_attempts', 'unique_users', 'rule_Total_failed_attempts',
+                  'rule_many_different_user_names', 'rule_high_rate', 'rule_triggered', 'threat_score']],
             on='ip',
             how='left'
         )
 
-        result[['rule_Total_failed_attempts','rule_many_different_user_names','rule_high_rate','rule_triggered']] = (
-        result[['rule_Total_failed_attempts', 'rule_many_different_user_names','rule_high_rate', 'rule_triggered']].fillna(False).astype(bool)
-    )
-        result[['Total_failed_attempts','unique_users','threat_score']] = (
-        result[['Total_failed_attempts','unique_users','threat_score']].fillna(0).astype(int)
-    )
+        result[['rule_Total_failed_attempts', 'rule_many_different_user_names', 'rule_high_rate', 'rule_triggered']] = (
+            result[['rule_Total_failed_attempts', 'rule_many_different_user_names', 'rule_high_rate',
+                    'rule_triggered']].fillna(False).astype(bool)
+        )
+        result[['Total_failed_attempts', 'unique_users', 'threat_score']] = (
+            result[['Total_failed_attempts', 'unique_users', 'threat_score']].fillna(0).astype(int)
+        )
 
         return result

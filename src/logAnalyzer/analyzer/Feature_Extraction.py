@@ -12,10 +12,11 @@ class FeatureExtraction:
     sources : https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html#pandas.DataFrame.groupby
               https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.apply.html#pandas.DataFrame.apply
     """
+
     def __init__(self):
         pass
 
-    def extractFeatures(self, df: pd.DataFrame) -> pd.DataFrame:
+    def extract_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """
         Berechnet Features auf basis von gegebenen Merkmalen
         (ip,user,zeit,Status)
@@ -46,7 +47,7 @@ class FeatureExtraction:
         ip_df = ip_df.reset_index()
 
         ip_df['time_span'] = (
-            ip_df['last_attempt'] - ip_df['first_attempt']
+                ip_df['last_attempt'] - ip_df['first_attempt']
         ).dt.total_seconds()
 
         ip_df['avg_time_between_attempts'] = ip_df.apply(
@@ -59,7 +60,7 @@ class FeatureExtraction:
 
         return ip_df
 
-    def cut(self, df: pd.DataFrame, start: datetime, end: datetime) -> pd.DataFrame:  
+    def cut(self, df: pd.DataFrame, start: datetime, end: datetime) -> pd.DataFrame:
         """
         Filtert die Logdaten auf einen angegebenen Zeitbereich.
 

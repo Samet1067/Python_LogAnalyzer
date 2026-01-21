@@ -44,10 +44,10 @@ class Evaluate:
             DataFrame mit einer zusätzlichen Spalte:
             - 'hybrid_score' : kombinierter Score
         """
-        iF_weight = self.max_weight - self.rule_weight
+        weight = self.max_weight - self.rule_weight
         df['hybrid_score'] = (
             df['threat_score'] * self.rule_weight +
-            df['iF_score'] * iF_weight
+            df['iF_score'] * weight
         ).astype(int)
 
         return df
