@@ -4,11 +4,23 @@ from datetime import datetime
 
 
 class LoginParser:
+    """
+    Klasse die für das Parsen der Log Datei zuständig ist
+    """
 
     def __init__(self, current_year=None):
         self.current_year = current_year if current_year is not None else datetime.now().year
 
     def parse_line(self, line: str) -> Optional[dict]:
+        """
+        parsed Zeilen nach folgenden Mustern: Zeitangabe, Login Status, Ip Adresse
+
+        Args:
+             line: str bzw eine gelesene Zeile
+
+        Returns:
+            Optional[dict]: mit den keys : timestamp, status, user, ip
+        """
         # ________ Zeitangabe ______
         if len(line) < 15:
             return None
@@ -55,11 +67,28 @@ class LoginParser:
                 "ip": ip}
 
     def parse_file(self, lines: list[str]) -> list[dict]:
+        """
+        parsed zeilenweise die eingelesenen Zeilen durch die Methode parse_line()
+
+        Args:
+            lines: Liste der eingelesenen Zeilen
+
+        Returns:
+            list[dict]: Liste der geparseden Zeilen
+        """
         lines_list = [parse for line in lines if (parse := self.parse_line(line)) is not None]
         return lines_list
 
     def fix_time(self, dt):
-        # Jahreswechsel-Korrektur für SSH-Logs ohne Jahr
+        """
+        Methode die den Jahreswechsel für SSH-Logs ohne Jahr korriegiert
+
+        Args:
+            dt: Datetime Objekt
+
+        Returns:
+            korriegierte Datetime mit angepasstem Jahr
+        """
         if dt.month > datetime.now().month:
             return dt.replace(year=self.current_year - 1)
         return dt.replace(year=self.current_year)
