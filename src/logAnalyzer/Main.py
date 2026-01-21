@@ -46,6 +46,7 @@ def pipeline(data: pd.DataFrame, fail_threshold: int, user_threshold: int, rate_
     verdächtiger Login-Aktivitäten aus.
     Die Ergebnisse werden zwischengespeichert (Streamlit Cache),
     um wiederholte Berechnungen mit identischen Parametern zu vermeiden.
+    source: https://docs.streamlit.io/develop/concepts/architecture/caching
 
     Args:
         data : pd.DataFrame
